@@ -90,27 +90,29 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 #infobtn:active{transform:scale(0.88)}
 
 /* BOTÓN GPS - Abajo del todo */
-#locbtn{position:fixed;right:14px;bottom:92px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:20px;backdrop-filter:blur(14px);transition:transform .15s;color:var(--green)}
+#locbtn{position:fixed;right:14px;bottom:148px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:20px;backdrop-filter:blur(14px);transition:transform .15s;color:var(--green)}
 #locbtn:active{transform:scale(0.88)}
-
-/* BOTÓN DONACIÓN */
-#donatebtn{position:fixed;right:14px;bottom:148px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid rgba(255,214,10,0.34);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:18px;backdrop-filter:blur(14px);transition:transform .15s,color .2s,background .2s;color:#FFD60A;font-weight:900}
-#donatebtn:active{transform:scale(0.88)}
-#donatesheet{position:fixed;bottom:0;left:0;right:0;z-index:1200;background:var(--surface);border-radius:24px 24px 0 0;border-top:1px solid rgba(255,214,10,0.24);padding:18px 18px max(env(safe-area-inset-bottom),18px);box-shadow:0 -8px 40px rgba(0,0,0,0.55);transform:translateY(100%);transition:transform .32s cubic-bezier(.32,0,.67,0)}
-#donatesheet.on{transform:translateY(0);transition:transform .38s cubic-bezier(.34,1.08,.64,1)}
-.dnhdr{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.dnico{width:46px;height:46px;border-radius:14px;background:rgba(255,214,10,0.1);display:flex;align-items:center;justify-content:center;font-size:22px;color:#FFD60A;flex-shrink:0}
-.dntit{font-size:18px;font-weight:900;color:var(--text)}
-.dnsub{font-size:12px;color:var(--text2);line-height:1.45;margin-top:2px}
-.dncl{margin-left:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text2);cursor:pointer;flex-shrink:0}
-.dntext{font-size:13px;line-height:1.5;color:var(--text2);margin:12px 2px 14px}
-.dncta{height:46px;border-radius:14px;background:#FFD60A;color:#111;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(255,214,10,0.18)}
 
 
 /* BOTÓN SATÉLITE - Arriba del todo */
 #satbtn{position:fixed;right:14px;bottom:260px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:18px;backdrop-filter:blur(14px);transition:transform .15s,color .2s,background .2s;color:var(--text2)}
-#satbtn:active{transform:scale(0.88)}
-#satbtn.on{color:var(--green);border-color:rgba(76,217,100,0.4);background:rgba(76,217,100,0.1)}
+#drvbtn{position:fixed;right:14px;bottom:316px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:20px;backdrop-filter:blur(14px);transition:transform .15s,background .2s}
+#drvbtn:active{transform:scale(0.88)}
+#drvbtn.on{border-color:rgba(76,217,100,0.6);background:rgba(76,217,100,0.18);box-shadow:0 0 0 3px rgba(76,217,100,0.18),0 2px 14px rgba(0,0,0,0.5)}
+#drvcard{position:fixed;left:10px;right:70px;bottom:92px;z-index:1100;background:rgba(14,23,14,0.96);border:1px solid var(--border);border-radius:18px;padding:8px 10px 6px;box-shadow:0 6px 28px rgba(0,0,0,0.6);backdrop-filter:blur(14px);display:none}
+#drvcard.on{display:block}
+.drvh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px}
+.drvh .drvt{color:var(--green);font-weight:800}
+.drvh .drvs{flex:1;text-align:right;font-weight:500;opacity:.8}
+.drvh .drvx{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,0.08)}
+.drvr{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid rgba(255,255,255,0.07)}
+.drvr .drvl{width:30px;height:30px;flex:none}
+.drvr .drvi{flex:1;min-width:0}
+.drvr .drvn{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drvr .drvd{font-size:11px;color:var(--text2)}
+.drvr .drvp{font-size:16px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums}
+.drvr .drvgo{background:var(--green);color:#04210b;font-weight:900;font-size:12px;border-radius:12px;padding:8px 11px}
+.drvempty{font-size:12px;color:var(--text2);padding:8px 2px}
 #satbtn:active{transform:scale(0.88)}
 #satbtn.on{color:var(--green);border-color:rgba(76,217,100,0.4);background:rgba(76,217,100,0.1)}
 
@@ -339,8 +341,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 <!-- Botones inferiores derechos -->
 <div id="satbtn">🛰️</div>
 <div id="infobtn"><i>i</i></div>
-<div id="donatebtn">€</div>
 <div id="locbtn">◎</div>
+<div id="drvbtn" title="Modo conduciendo">🚗</div>
 
 <!-- Panel de Información Desplegable -->
 <div id="infopanel">
@@ -371,16 +373,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 
 <div id="pill"><span id="pill-icon">🔄</span><span id="pill-text">Cargando precios…</span></div>
 
+<div id="drvcard"><div class="drvh"><span class="drvt">🚗 Por delante de ti</span><span class="drvs" id="drvstat"></span><span class="drvx" id="drvx">✕</span></div><div id="drvlist"></div></div>
+
 <div id="sbd"></div>
-<div id="donatesheet">
-  <div class="dnhdr">
-    <div class="dnico">€</div>
-    <div style="flex:1;min-width:0"><div class="dntit">Apoya Energy Go</div><div class="dnsub">Ayuda a mantener la app activa y actualizada.</div></div>
-    <div class="dncl" id="donatecl">✕</div>
-  </div>
-  <div class="dntext">Si te resulta útil para ahorrar en gasolina o encontrar recarga, puedes hacer una donación voluntaria por PayPal.</div>
-  <div class="dncta" id="donatepaypal">Donar con PayPal</div>
-</div>
 <div id="sheet">
   <div class="shdl"></div>
   <div class="shhdr">
@@ -582,6 +577,13 @@ function saveAppState(){
   }catch{}
 }
 let lastUpdateDate = "Actualizado recientemente";
+let lastFetchTs = 0;
+function showInfoDate(ts){
+  const el=document.getElementById('infodate'); if(!el||!ts) return;
+  const m=Math.max(0,Math.round((Date.now()-ts)/60000));
+  const ago=m<1?'ahora mismo':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`;
+  el.textContent=`Precios: ${lastUpdateDate} · actualizado ${ago}`;
+}
 const CACHE_KEY='gas_min_v1', CACHE_TTL=90*60*1000;
 const MINETUR_BASE='https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 
@@ -671,20 +673,21 @@ function loadCacheNivel(nivel,id){
     if(!r && nivel==='nat'){ r=JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); }
     if(!r?.data?.length) return null;
     if(!r.data.some(s=>s.prices?.G95||s.prices?.GOA)) return null;
-    return { data:r.data, ts:r.ts, stale:Date.now()-r.ts>CACHE_TTL };
+    if(r.fecha) lastUpdateDate=r.fecha;
+    return { data:r.data, ts:r.ts, fecha:r.fecha, stale:Date.now()-r.ts>CACHE_TTL };
   }catch{ return null; }
 }
 function saveCacheNivel(nivel,id,data){
   if(!data?.length) return;
   if(!data.some(s=>s.prices?.G95||s.prices?.GOA)) return;
-  try{ localStorage.setItem(cacheKey(nivel,id), JSON.stringify({ts:Date.now(),data})); }catch{}
+  try{ localStorage.setItem(cacheKey(nivel,id), JSON.stringify({ts:Date.now(),fecha:lastUpdateDate,data})); }catch{}
 }
 // Aliases de compatibilidad
 function loadCache(){ return loadCacheNivel('nat',null); }
 function saveCache(data){ return saveCacheNivel('nat',null,data); }
 
 async function fetchAndTransform(url,timeout){
-  const res=await fetchWithTimeout(url, {}, timeout);
+  const res=await fetchWithTimeout(url, {cache:'no-store'}, timeout);
   if(!res.ok) throw new Error('HTTP '+res.status);
   const data=await res.json();
   if(!data.ListaEESSPrecio?.length) throw new Error('Lista vacía');
@@ -693,6 +696,7 @@ async function fetchAndTransform(url,timeout){
     const el=document.getElementById('infodate');
     if(el) el.textContent=`Fecha ref: ${data.Fecha}`;
   }
+  lastFetchTs=Date.now();
   return data.ListaEESSPrecio.map(transform).filter(Boolean);
 }
 async function fetchByProvincia(id){ return fetchAndTransform(MINETUR_BASE+'FiltroProvincia/'+id, 12000); }
@@ -771,7 +775,7 @@ function updateCircle(){
   if(distKm>0&&userPos)distCircle=L.circle([userPos.lat,userPos.lon],{radius:distKm*1000,color:'#4CD964',weight:1.5,fillColor:'#4CD964',fillOpacity:.04,dashArray:'6 4'}).addTo(map);
 }
 
-function renderAll(){ renderMarkers(); renderList(); }
+function renderAll(){ renderMarkers(); renderList(); if(typeof driving!=='undefined'&&driving)updateDrive(true); }
 
 function renderMarkers(){
   if(evMode)return; // En modo EV no pintar gasolineras
@@ -1494,7 +1498,7 @@ function refreshNacionalBackground(prevTs){
   setPill('loading','Actualizando precios…');
   fetchNacional().then(sts=>{
     if(sts?.length){
-      allStations=sts; saveCacheNivel('nat',null,sts);
+      allStations=sts; saveCacheNivel('nat',null,sts); showInfoDate(Date.now());
       buildMapBrandBtns(); renderMarkers();
       if(document.getElementById('lpanel').classList.contains('on')){ buildBrandBtns(); renderList(); }
       setPill('success','Precios actualizados');
@@ -1504,6 +1508,18 @@ function refreshNacionalBackground(prevTs){
     setPill('error',`Sin conexión · datos de hace ${mins} min`);
   });
 }
+
+let refreshing=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!dataReady||refreshing) return;
+  const ts=lastFetchTs||0;
+  showInfoDate(ts);
+  if(Date.now()-ts>CACHE_TTL){
+    refreshing=true;
+    refreshNacionalBackground(ts||Date.now());
+    setTimeout(()=>{refreshing=false;},30000);
+  }
+});
 
 async function main(){
   document.getElementById('lerrbtn').onclick = () => { setLoad(false); main(); };
@@ -1523,6 +1539,7 @@ async function main(){
     initMap(lat,lon);
     if(geo) updateUserMarker(lat,lon);
     setLoad(false); buildMapBrandBtns(); renderMarkers(); startEVPreload();
+    lastFetchTs=cacheNat.ts; showInfoDate(cacheNat.ts);
     return;
   }
 
@@ -1535,6 +1552,7 @@ async function main(){
     initMap(lat,lon);
     if(geo) updateUserMarker(lat,lon);
     setLoad(false); buildMapBrandBtns(); renderMarkers(); startEVPreload();
+    showInfoDate(cacheNat.ts);
     refreshNacionalBackground(cacheNat.ts);
     return;
   }
@@ -1704,19 +1722,12 @@ function toggleModoLista(modo){
 }
 
 // Favorites
-function openDonateSheet(){document.getElementById('donatesheet').classList.add('on');document.getElementById('sbd').classList.add('on');}
-function closeDonateSheet(){document.getElementById('donatesheet').classList.remove('on');document.getElementById('sbd').classList.remove('on');}
-document.getElementById('donatebtn').addEventListener('click',openDonateSheet);
-document.getElementById('donatecl').addEventListener('click',closeDonateSheet);
-document.getElementById('donatepaypal').addEventListener('click',()=>window.open('https://www.paypal.com/donate/?business=jfpico%40msn.com&currency_code=EUR','_blank'));
-
 document.getElementById('shfav').addEventListener('click', toggleFav);
 
 document.getElementById('shcl').addEventListener('click',closeSheet);
 document.getElementById('sbd').addEventListener('click',()=>{
   closeSheet();
   closeEVSheet();
-  closeDonateSheet();
 });
 document.getElementById('lbk').addEventListener('click',()=>{closeList();setTab('map');});
 
@@ -1724,6 +1735,90 @@ document.getElementById('lbk').addEventListener('click',()=>{closeList();setTab(
 document.getElementById('satbtn').addEventListener('click', toggleSatellite);
 
 // Botón explícito de GPS (Sin alerta visual bloqueante)
+
+// ══════════════════════════════════════
+// MODO CONDUCIENDO
+// ══════════════════════════════════════
+let driving=false, drvWatch=null, drvHeading=null, drvAnchor=null, drvLastUpd=0, drvPauseUntil=0, drvWake=null, drvDragBound=false;
+const DRV_RADIUS=15; // km
+function bearingTo(a,b,c,d){const r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r),x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);return (Math.atan2(y,x)/r+360)%360;}
+function angDiff(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d;}
+async function drvWakeOn(){ try{ if('wakeLock' in navigator) drvWake=await navigator.wakeLock.request('screen'); }catch(e){} }
+function drvWakeOff(){ try{ drvWake?.release(); }catch(e){} drvWake=null; }
+function startDrive(){
+  if(!navigator.geolocation){ setPill('error','Tu dispositivo no permite ubicación'); return; }
+  if(typeof evMode!=='undefined'&&evMode) setTab('map');
+  closeSheet();
+  driving=true; drvHeading=null; drvAnchor=null; drvLastUpd=0;
+  document.getElementById('drvbtn').classList.add('on');
+  document.getElementById('drvcard').classList.add('on');
+  document.getElementById('drvstat').textContent='Buscando GPS…';
+  document.getElementById('drvlist').innerHTML='<div class="drvempty">Esperando tu posición…</div>';
+  if(map && !drvDragBound){ map.on('dragstart',()=>{ if(driving) drvPauseUntil=Date.now()+15000; }); drvDragBound=true; }
+  drvWatch=navigator.geolocation.watchPosition(onDrivePos,
+    e=>{ document.getElementById('drvstat').textContent = e.code===1?'Permiso de ubicación denegado':'Sin señal GPS'; },
+    {enableHighAccuracy:true,maximumAge:2000,timeout:15000});
+  drvWakeOn();
+}
+function stopDrive(){
+  driving=false;
+  if(drvWatch!=null){ navigator.geolocation.clearWatch(drvWatch); drvWatch=null; }
+  drvWakeOff();
+  document.getElementById('drvbtn').classList.remove('on');
+  document.getElementById('drvcard').classList.remove('on');
+}
+function onDrivePos(p){
+  if(!driving) return;
+  const lat=p.coords.latitude, lon=p.coords.longitude;
+  // Rumbo: del GPS si va en movimiento; si no, por desplazamiento entre posiciones
+  const h=p.coords.heading, sp=p.coords.speed;
+  if(h!=null && !isNaN(h) && sp!=null && sp>1.5){ drvHeading=h; drvAnchor={lat,lon}; }
+  else if(!drvAnchor){ drvAnchor={lat,lon}; }
+  else if(hav(drvAnchor.lat,drvAnchor.lon,lat,lon)>0.03){ drvHeading=bearingTo(drvAnchor.lat,drvAnchor.lon,lat,lon); drvAnchor={lat,lon}; }
+  userPos={lat,lon};
+  updateUserMarker(lat,lon);
+  if(distKm>0) updateCircle();
+  if(map && Date.now()>drvPauseUntil){
+    const z=map.getZoom();
+    map.setView([lat,lon], z<13?14:z, {animate:true,duration:.8});
+  }
+  updateDrive(false);
+}
+function updateDrive(force){
+  if(!driving) return;
+  const now=Date.now();
+  if(!force && now-drvLastUpd<3000) return;
+  drvLastUpd=now;
+  const box=document.getElementById('drvlist'), st=document.getElementById('drvstat');
+  if(!userPos||!allStations.length){ box.innerHTML='<div class="drvempty">Cargando precios…</div>'; return; }
+  let c=allStations.filter(s=>s.prices[fuel]>0 && (brands.size===0||brands.has(s.brand)))
+    .map(s=>({s,d:hav(userPos.lat,userPos.lon,s.lat,s.lon)}))
+    .filter(x=>x.d<=DRV_RADIUS);
+  if(drvHeading!=null){
+    c=c.filter(x=>x.d<0.3 || angDiff(bearingTo(userPos.lat,userPos.lon,x.s.lat,x.s.lon),drvHeading)<=100);
+    st.textContent=`${FUELS[fuel]?.label||fuel} · ${DRV_RADIUS} km`;
+  } else {
+    st.textContent=`${FUELS[fuel]?.label||fuel} · rumbo: calculando…`;
+  }
+  c.sort((a,b)=>a.s.prices[fuel]-b.s.prices[fuel] || a.d-b.d);
+  c=c.slice(0,3);
+  if(!c.length){ box.innerHTML=`<div class="drvempty">Sin gasolineras por delante en ${DRV_RADIUS} km</div>`; return; }
+  box.innerHTML=c.map((x,i)=>`<div class="drvr" data-i="${i}"><div class="drvl">${logoHtml(x.s.brand,30)}</div><div class="drvi"><div class="drvn">${BRANDS[x.s.brand]?.name||x.s.name}</div><div class="drvd">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1).replace('.',',')+' km'} · ${x.s.municipality||x.s.address||''}</div></div><div class="drvp">${x.s.prices[fuel].toFixed(3).replace('.',',')}</div><div class="drvgo" data-go="${i}">Ir</div></div>`).join('');
+  activateLogos(box);
+  box.querySelectorAll('.drvr').forEach(row=>{
+    const x=c[+row.dataset.i];
+    row.addEventListener('click',()=>{ openSheet(x.s); });
+    row.querySelector('.drvgo').addEventListener('click',e=>{
+      e.stopPropagation();
+      const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+      window.open(ios?`https://maps.apple.com/?daddr=${x.s.lat},${x.s.lon}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${x.s.lat},${x.s.lon}&travelmode=driving`,'_blank');
+    });
+  });
+}
+document.getElementById('drvbtn').addEventListener('click',()=>{ driving?stopDrive():startDrive(); });
+document.getElementById('drvx').addEventListener('click',stopDrive);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&driving) drvWakeOn(); });
+
 document.getElementById('locbtn').addEventListener('click',()=>{
   const btn = document.getElementById('locbtn');
   btn.style.transform = 'scale(0.8)';
