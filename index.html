@@ -99,6 +99,45 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 #drvbtn{position:fixed;right:14px;bottom:316px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:20px;backdrop-filter:blur(14px);transition:transform .15s,background .2s}
 #drvbtn:active{transform:scale(0.88)}
 #drvbtn.on{border-color:rgba(76,217,100,0.6);background:rgba(76,217,100,0.18);box-shadow:0 0 0 3px rgba(76,217,100,0.18),0 2px 14px rgba(0,0,0,0.5)}
+#rtbtn{position:fixed;right:14px;bottom:372px;z-index:100;width:44px;height:44px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,0.5);font-size:20px;backdrop-filter:blur(14px);transition:transform .15s,background .2s}
+#rtbtn:active{transform:scale(0.88)}
+#rtbtn.on{border-color:rgba(76,217,100,0.6);background:rgba(76,217,100,0.18)}
+#rtpanel{position:fixed;left:0;right:0;bottom:0;z-index:1150;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0e170e;border-radius:24px 24px 0 0;border-top:1px solid var(--border);padding:8px 14px max(env(safe-area-inset-bottom),16px);box-shadow:0 -8px 40px rgba(0,0,0,0.6);display:none;color:#fff}
+#rtpanel.on{display:block}
+#rtpanel.min{max-height:96px;overflow:hidden}
+.rthdl{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);margin:0 auto 8px}
+.rthead{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;margin-bottom:8px}
+.rthead b{flex:1}
+.rthead span{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,0.08);font-size:14px}
+#rtpanel label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin:8px 0 3px}
+#rtpanel input{width:100%;box-sizing:border-box;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:12px;padding:11px 12px;color:#fff;font-size:16px;font-family:inherit;outline:none}
+.rtrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#rtac{display:none;background:#142014;border:1px solid var(--border);border-radius:12px;margin-top:4px;overflow:hidden}
+.rtacit{padding:10px 12px;font-size:13px;border-top:1px solid rgba(255,255,255,0.06)}
+.rtacit:first-child{border-top:none}
+.rtchips{display:flex;gap:6px;margin:10px 0 4px}
+.rtchip{padding:7px 12px;border-radius:14px;background:rgba(255,255,255,0.07);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text2)}
+.rtchip.on{background:rgba(76,217,100,0.18);border-color:rgba(76,217,100,0.6);color:var(--green)}
+#rtgo{width:100%;margin-top:12px;background:var(--green);color:#04210b;font-weight:900;font-size:15px;border:none;border-radius:14px;padding:13px}
+#rtgo:disabled{opacity:.5}
+#rtmsg{font-size:12px;margin-top:8px;min-height:16px}
+.rtsum{font-size:15px;margin-bottom:2px}
+.rtd{font-size:11px;color:var(--text2)}
+.rtok{background:rgba(76,217,100,0.12);border:1px solid rgba(76,217,100,0.35);border-radius:12px;padding:9px 11px;font-size:12px;margin:8px 0}
+.rtinfo{background:rgba(255,255,255,0.06);border-radius:12px;padding:9px 11px;font-size:12px;margin:8px 0}
+.rtwarn{background:rgba(255,183,77,0.12);border:1px solid rgba(255,183,77,0.35);border-radius:12px;padding:8px 11px;font-size:12px;margin:6px 0}
+.rtsec{font-size:12px;font-weight:800;color:var(--green);margin:12px 0 2px}
+.rtr{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid rgba(255,255,255,0.07)}
+.rtl{width:30px;height:30px;flex:none}
+.rti{flex:1;min-width:0}
+.rtn{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtb{display:table;background:rgba(76,217,100,0.18);color:var(--green);border-radius:8px;padding:2px 7px;font-size:10px;margin-bottom:3px;white-space:normal}
+.rtp{font-size:16px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums}
+.rtgo2{background:var(--green);color:#04210b;font-weight:900;font-size:12px;border-radius:12px;padding:8px 11px}
+.rtbtns{display:flex;gap:8px;margin-top:14px}
+.rtsec2{flex:1;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;border-radius:12px;padding:11px;font-size:13px;font-weight:700}
+.rtflag{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.rtlim{background:#d32f2f;color:#fff;font-size:11px;font-weight:800;padding:4px 8px;border-radius:12px;white-space:nowrap;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 #drvcard{position:fixed;left:10px;right:70px;bottom:92px;z-index:1100;background:rgba(14,23,14,0.96);border:1px solid var(--border);border-radius:18px;padding:8px 10px 6px;box-shadow:0 6px 28px rgba(0,0,0,0.6);backdrop-filter:blur(14px);display:none}
 #drvcard.on{display:block}
 .drvh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px}
@@ -343,6 +382,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 <div id="infobtn"><i>i</i></div>
 <div id="locbtn">◎</div>
 <div id="drvbtn" title="Modo conduciendo">🚗</div>
+<div id="rtbtn" title="Planificar ruta">🧭</div>
 
 <!-- Panel de Información Desplegable -->
 <div id="infopanel">
@@ -372,6 +412,28 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 </div>
 
 <div id="pill"><span id="pill-icon">🔄</span><span id="pill-text">Cargando precios…</span></div>
+
+<div id="rtpanel">
+  <div class="rthdl"></div>
+  <div class="rthead"><b>🧭 Planificar ruta</b><span id="rtmin">▾</span><span id="rtclose">✕</span></div>
+  <div id="rtform">
+    <label>Destino</label>
+    <input id="rtdest" type="search" placeholder="Ciudad o dirección de destino" autocomplete="off"/>
+    <div id="rtac"></div>
+    <div class="rtrow">
+      <div><label>Autonomía ahora (km)</label><input id="rtaut" type="number" inputmode="numeric" placeholder="320"/></div>
+      <div><label>Consumo (l/100 km)</label><input id="rtcons" type="number" inputmode="decimal" step="0.1" placeholder="6.0"/></div>
+    </div>
+    <div class="rtrow">
+      <div><label>Depósito (litros)</label><input id="rtcap" type="number" inputmode="numeric" placeholder="50"/></div>
+      <div><label>Margen seguridad (km)</label><input id="rtmar" type="number" inputmode="numeric" placeholder="30"/></div>
+    </div>
+    <div class="rtchips" id="rtfuel"><span class="rtchip" data-fuel="G95">G-95</span><span class="rtchip" data-fuel="G98">G-98</span><span class="rtchip" data-fuel="GOA">Diésel</span><span class="rtchip" data-fuel="GOP">D+</span></div>
+    <button id="rtgo">Calcular ruta</button>
+    <div id="rtmsg"></div>
+  </div>
+  <div id="rtres" style="display:none"></div>
+</div>
 
 <div id="drvcard"><div class="drvh"><span class="drvt">🚗 Por delante de ti</span><span class="drvs" id="drvstat"></span><span class="drvx" id="drvx">✕</span></div><div id="drvlist"></div></div>
 
@@ -563,7 +625,7 @@ function loadAppState(){try{return JSON.parse(localStorage.getItem(APP_STATE_KEY
 const savedState=loadAppState();
 
 let map, userPos=null, userMarker=null, allStations=[];
-let mapMarkers=[], distCircle=null, selId=null, dataReady=false;
+let mapMarkers=[], distCircle=null, selId=null, dataReady=false, routeActive=false;
 let fuel=savedState.fuel||localStorage.getItem('gas_fuel')||'G95', distKm=Number(savedState.distKm)||0, brands=new Set(Array.isArray(savedState.brands)?savedState.brands:[]), sortPrice=true, sortDist=true;
 let showFavsOnly = false;
 let favListMode = 'both';
@@ -800,6 +862,7 @@ function renderAll(){ renderMarkers(); renderList(); if(typeof driving!=='undefi
 
 function renderMarkers(){
   if(evMode)return; // En modo EV no pintar gasolineras
+  if(routeActive)return; // En modo ruta se pintan solo las del camino
   if(!allStations.length||!map)return;
   const zoom=map.getZoom();
   const pad=zoom>=14?0.5:zoom>=12?1:2;
@@ -1615,6 +1678,235 @@ async function main(){
     updateCircle(); ensureViewData(); renderMarkers();
   });
 }
+
+// ══════════════════════════════════════
+// PLANIFICADOR DE RUTA + DÓNDE REPOSTAR
+// ══════════════════════════════════════
+let routeLayer=null, routeDest=null, routeData=null, routeBusy=false, rtAcTimer=null;
+const RT_CORRIDOR_KM=3;
+function rtCar(){ try{ return JSON.parse(localStorage.getItem('gas_car')||'{}'); }catch(e){ return {}; } }
+function rtFmtKm(k){ return k<1?Math.round(k*1000)+' m':k.toFixed(k<10?1:0).replace('.',',')+' km'; }
+function rtFmtTime(sec){ const m=Math.round(sec/60),h=Math.floor(m/60); return h?`${h} h ${String(m%60).padStart(2,'0')} min`:`${m} min`; }
+function rtFmtEur(v){ return v.toFixed(2).replace('.',',')+' €'; }
+
+function openRoute(){
+  if(evMode) setTab('map');
+  closeSheet();
+  const c=rtCar();
+  document.getElementById('rtaut').value=c.aut||'';
+  document.getElementById('rtcons').value=c.cons||'';
+  document.getElementById('rtcap').value=c.cap||'';
+  document.getElementById('rtmar').value=c.mar??30;
+  document.querySelectorAll('#rtfuel .rtchip').forEach(b=>b.classList.toggle('on',b.dataset.fuel===fuel));
+  document.getElementById('rtbtn').classList.add('on');
+  document.getElementById('rtpanel').classList.add('on');
+  document.getElementById('rtpanel').classList.remove('min');
+  if(!routeData){ document.getElementById('rtform').style.display='block'; document.getElementById('rtres').style.display='none'; }
+}
+function closeRoute(){
+  document.getElementById('rtpanel').classList.remove('on');
+  document.getElementById('rtbtn').classList.remove('on');
+  if(routeLayer){ map.removeLayer(routeLayer); routeLayer=null; }
+  routeActive=false; routeData=null;
+  if(map) renderMarkers();
+}
+function rtMsg(t,err){ const m=document.getElementById('rtmsg'); m.textContent=t||''; m.style.color=err?'#ff8a80':'var(--text2)'; }
+
+// Geocodificación del destino (Nominatim, solo España)
+async function rtSearch(q){
+  const box=document.getElementById('rtac');
+  if(!q||q.length<3){ box.style.display='none'; return; }
+  try{
+    const r=await fetchWithTimeout('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=es&limit=5&accept-language=es&q='+encodeURIComponent(q),{},8000);
+    const j=await r.json();
+    if(!j.length){ box.innerHTML='<div class="rtacit" style="opacity:.6">Sin resultados</div>'; box.style.display='block'; return; }
+    box.innerHTML=j.map((x,i)=>`<div class="rtacit" data-i="${i}">📍 ${x.display_name.split(',').slice(0,3).join(',')}</div>`).join('');
+    box.style.display='block';
+    box.querySelectorAll('.rtacit[data-i]').forEach(el=>el.addEventListener('click',()=>{
+      const x=j[+el.dataset.i];
+      routeDest={lat:+x.lat,lon:+x.lon,name:x.display_name.split(',')[0]};
+      document.getElementById('rtdest').value=x.display_name.split(',').slice(0,2).join(',');
+      box.style.display='none';
+    }));
+  }catch(e){ box.innerHTML='<div class="rtacit" style="opacity:.6">No se pudo buscar ahora</div>'; box.style.display='block'; }
+}
+
+function rtProvsAt(lat,lon){ return PROVS.filter(p=>lat>=p[2]-0.05&&lat<=p[3]+0.05&&lon>=p[4]-0.05&&lon<=p[5]+0.05).map(p=>p[0]); }
+async function rtWaitProv(id){
+  await loadProv(id);
+  for(let i=0;i<60&&provBusy.has(id);i++) await new Promise(r=>setTimeout(r,250));
+}
+
+async function routeGo(){
+  if(routeBusy) return;
+  const destTxt=document.getElementById('rtdest').value.trim();
+  const aut=parseFloat(document.getElementById('rtaut').value), cons=parseFloat(document.getElementById('rtcons').value),
+        cap=parseFloat(document.getElementById('rtcap').value), mar=parseFloat(document.getElementById('rtmar').value);
+  if(!destTxt) return rtMsg('Escribe el destino',true);
+  if(!(aut>0)) return rtMsg('Indica la autonomía que te marca el coche (km)',true);
+  if(!(cons>0)) return rtMsg('Indica el consumo medio (l/100 km)',true);
+  if(!(cap>0)) return rtMsg('Indica la capacidad del depósito (litros)',true);
+  if(!userPos) return rtMsg('Aún no tengo tu ubicación',true);
+  try{ localStorage.setItem('gas_car',JSON.stringify({aut,cons,cap,mar:isNaN(mar)?30:mar})); }catch(e){}
+  routeBusy=true; document.getElementById('rtgo').disabled=true;
+  try{
+    // 1) Destino
+    if(!routeDest || !document.getElementById('rtdest').value.startsWith(routeDest.name)){
+      rtMsg('Buscando destino…');
+      const r=await fetchWithTimeout('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=es&limit=1&accept-language=es&q='+encodeURIComponent(destTxt),{},8000);
+      const j=await r.json();
+      if(!j.length) throw new Error('No encuentro ese destino');
+      routeDest={lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(',')[0]};
+    }
+    // 2) Ruta
+    rtMsg('Calculando ruta…');
+    const o=userPos, d=routeDest;
+    const rr=await fetchWithTimeout(`https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=full&geometries=geojson&alternatives=false`,{},20000);
+    const rj=await rr.json();
+    if(rj.code!=='Ok'||!rj.routes?.length) throw new Error('No se pudo calcular la ruta');
+    const route=rj.routes[0];
+    const pts=route.geometry.coordinates.map(c=>({lat:c[1],lon:c[0]}));
+    // distancias acumuladas (escaladas a la distancia oficial)
+    const cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+hav(pts[i-1].lat,pts[i-1].lon,pts[i].lat,pts[i].lon));
+    const k=(route.distance/1000)/(cum[cum.length-1]||1);
+    for(let i=0;i<cum.length;i++) cum[i]*=k;
+    const total=route.distance/1000;
+    // muestras cada ~0,3 km
+    const S=[]; let lastK=-1;
+    for(let i=0;i<pts.length;i++){ if(i===0||i===pts.length-1||cum[i]-lastK>=0.3){ S.push({lat:pts[i].lat,lon:pts[i].lon,km:cum[i]}); lastK=cum[i]; } }
+    // 3) Provincias del recorrido
+    const provSet=new Set();
+    for(let i=0;i<pts.length;i+=Math.max(1,Math.floor(pts.length/400))){ rtProvsAt(pts[i].lat,pts[i].lon).forEach(id=>provSet.add(id)); }
+    const ids=[...provSet]; let done=0;
+    rtMsg(`Cargando precios del recorrido (0/${ids.length})…`);
+    for(let i=0;i<ids.length;i+=3){
+      await Promise.all(ids.slice(i,i+3).map(id=>rtWaitProv(id).then(()=>{done++;rtMsg(`Cargando precios del recorrido (${done}/${ids.length})…`);})));
+    }
+    const missing=ids.filter(id=>!provTs[id]).length;
+    routeData={pts,S,total,dur:route.duration,aut,cons,cap,mar:isNaN(mar)?30:mar,dest:{...routeDest},missing,nProv:ids.length};
+    routeActive=true;
+    rtMsg('');
+    routeCompute();
+  }catch(e){
+    console.error('Ruta',e);
+    rtMsg((e&&e.message)||'Error al calcular la ruta',true);
+  }finally{
+    routeBusy=false; document.getElementById('rtgo').disabled=false;
+  }
+}
+
+function routeCompute(){
+  const R=routeData; if(!R) return;
+  const {S,total,aut,cons,cap}=R; const mar=R.mar;
+  const reachKm=Math.max(0,aut-mar);
+  // Estaciones en el corredor
+  let minLat=90,maxLat=-90,minLon=180,maxLon=-180;
+  S.forEach(p=>{minLat=Math.min(minLat,p.lat);maxLat=Math.max(maxLat,p.lat);minLon=Math.min(minLon,p.lon);maxLon=Math.max(maxLon,p.lon);});
+  const pad=RT_CORRIDOR_KM/100;
+  const left=Math.min(cap,aut*cons/100), fill=Math.max(5,cap-left);
+  const cands=[];
+  for(const s of allStations){
+    const price=s.prices[fuel]; if(!(price>0)) continue;
+    if(brands.size&&!brands.has(s.brand)) continue;
+    if(s.lat<minLat-pad||s.lat>maxLat+pad||s.lon<minLon-pad||s.lon>maxLon+pad) continue;
+    const cl=Math.cos(s.lat*Math.PI/180); let best=1e9,bk=0;
+    for(let i=0;i<S.length;i++){
+      const dx=(s.lon-S[i].lon)*cl*111.32, dy=(s.lat-S[i].lat)*110.57, dd=dx*dx+dy*dy;
+      if(dd<best){best=dd;bk=S[i].km;}
+    }
+    const d=Math.sqrt(best); if(d>RT_CORRIDOR_KM) continue;
+    const detour=d<0.3?0:2*d;
+    const total$=fill*price+detour*cons/100*price;
+    cands.push({s,price,d,routeKm:bk,detour,total:total$,reach:bk<=reachKm});
+  }
+  R.cands=cands; R.reachKm=reachKm; R.fill=fill;
+  const reach=cands.filter(c=>c.reach);
+  const opts=[];
+  if(reach.length){
+    const cheap=reach.reduce((a,b)=>b.price<a.price||(b.price===a.price&&b.detour<a.detour)?b:a);
+    const net=reach.reduce((a,b)=>b.total<a.total?b:a);
+    const last=reach.reduce((a,b)=>b.routeKm>a.routeKm?b:a);
+    opts.push({t:'💰 Más barata que alcanzas',c:cheap},{t:'⚖️ Mejor teniendo en cuenta el desvío',c:net},{t:'📍 La última antes de tu límite',c:last});
+  }
+  R.opts=opts;
+  routeRender();
+}
+
+function rtNav(c){
+  const s=c.s, D=routeData.dest, ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  window.open(ios?`https://maps.apple.com/?saddr=Current%20Location&daddr=${s.lat},${s.lon}+to:${D.lat},${D.lon}&dirflg=d`
+                 :`https://www.google.com/maps/dir/?api=1&destination=${D.lat},${D.lon}&waypoints=${s.lat},${s.lon}&travelmode=driving`,'_blank');
+}
+function rtRow(c,badge){
+  const s=c.s;
+  return `<div class="rtr" data-id="${s.id}"><div class="rtl">${logoHtml(s.brand,30)}</div><div class="rti"><div class="rtn">${badge?`<span class="rtb">${badge}</span>`:''}${BRANDS[s.brand]?.name||s.name}</div><div class="rtd">km ${Math.round(c.routeKm)} · ${s.municipality||s.address||''} · desvío ${c.detour<0.1?'0':rtFmtKm(c.detour)}</div>${c.reach?`<div class="rtd">≈ ${rtFmtEur(c.total)} por ${Math.round(routeData.fill)} L</div>`:`<div class="rtd" style="color:#ffb74d">Fuera de tu autonomía</div>`}</div><div class="rtp">${c.price.toFixed(3).replace('.',',')}</div><div class="rtgo2" data-go="${s.id}">Ir</div></div>`;
+}
+function routeRender(){
+  const R=routeData, el=document.getElementById('rtres');
+  document.getElementById('rtform').style.display='none'; el.style.display='block';
+  const status = R.total<=R.reachKm
+    ? `<div class="rtok">✅ Llegas al destino sin repostar (autonomía ${R.aut} km − margen ${R.mar} km). Estas son las más baratas del camino.</div>`
+    : `<div class="rtinfo">Con ${R.aut} km de autonomía y ${R.mar} km de margen, debes repostar <b>antes del km ${Math.round(R.reachKm)}</b> (la ruta tiene ${Math.round(R.total)} km).</div>`;
+  const warn=[];
+  if(R.total>R.reachKm && !R.opts.length) warn.push(`⚠️ No hay gasolineras con precio de ${FUELS[fuel].label} en los primeros ${Math.round(R.reachKm)} km. Valora repostar antes de salir.`);
+  if(R.missing) warn.push(`⚠️ No he podido cargar ${R.missing} de ${R.nProv} provincias del recorrido; puede faltar alguna gasolinera.`);
+  if(brands.size) warn.push('ℹ️ Tienes un filtro de marcas activo.');
+  const sorted=[...R.cands].sort((a,b)=>a.routeKm-b.routeKm);
+  const near=sorted.filter(c=>!c.reach).slice(0,40);
+  const list=[...sorted.filter(c=>c.reach),...near];
+  el.innerHTML=`
+    <div class="rtsum"><div><b>${R.dest.name}</b><div class="rtd">${Math.round(R.total)} km · ${rtFmtTime(R.dur)} · ${R.cands.length} gasolineras en el camino</div></div></div>
+    <div class="rtchips" id="rtfuel2">${Object.entries(FUELS).map(([id,f])=>`<span class="rtchip${id===fuel?' on':''}" data-fuel="${id}">${f.label}</span>`).join('')}</div>
+    ${status}${warn.map(w=>`<div class="rtwarn">${w}</div>`).join('')}
+    ${R.opts.length?`<div class="rtsec">Opciones para repostar</div>${R.opts.map(o=>rtRow(o.c,o.t)).join('')}`:''}
+    <div class="rtsec">Todas en el camino (por kilómetro)</div>
+    ${list.map(c=>rtRow(c,'')).join('')||'<div class="rtd">Sin gasolineras en el camino</div>'}
+    <div class="rtbtns"><button id="rtedit" class="rtsec2">✎ Cambiar datos</button><button id="rtend" class="rtsec2">Terminar ruta</button></div>`;
+  activateLogos(el);
+  const byId=new Map(R.cands.map(c=>[c.s.id,c]));
+  el.querySelectorAll('.rtr').forEach(row=>{
+    const c=byId.get(row.dataset.id);
+    row.addEventListener('click',()=>{ document.getElementById('rtpanel').classList.add('min'); map.flyTo([c.s.lat,c.s.lon],14,{duration:.5}); setTimeout(()=>openSheet(c.s),500); });
+    row.querySelector('.rtgo2').addEventListener('click',e=>{ e.stopPropagation(); rtNav(c); });
+  });
+  el.querySelectorAll('#rtfuel2 .rtchip').forEach(b=>b.addEventListener('click',()=>{ setFuel(b.dataset.fuel); routeCompute(); }));
+  document.getElementById('rtedit').addEventListener('click',()=>{ document.getElementById('rtform').style.display='block'; el.style.display='none'; });
+  document.getElementById('rtend').addEventListener('click',closeRoute);
+  routeDraw();
+}
+function routeDraw(){
+  const R=routeData; if(!R||!map) return;
+  if(routeLayer) map.removeLayer(routeLayer);
+  routeLayer=L.layerGroup().addTo(map); clearM();
+  const line=R.pts.map(p=>[p.lat,p.lon]);
+  L.polyline(line,{color:'#0a1a0a',weight:9,opacity:.55}).addTo(routeLayer);
+  L.polyline(line,{color:'#4CD964',weight:5,opacity:.95}).addTo(routeLayer);
+  // destino y límite de autonomía
+  L.marker([R.dest.lat,R.dest.lon],{icon:L.divIcon({html:'<div class="rtflag">🏁</div>',className:'',iconSize:[28,28],iconAnchor:[14,26]})}).addTo(routeLayer);
+  if(R.total>R.reachKm){
+    let lp=R.S[R.S.length-1]; for(const p of R.S){ if(p.km>=R.reachKm){ lp=p; break; } }
+    L.marker([lp.lat,lp.lon],{icon:L.divIcon({html:'<div class="rtlim">🚩 Límite autonomía</div>',className:'',iconSize:[130,26],iconAnchor:[65,13]}),zIndexOffset:900}).addTo(routeLayer);
+  }
+  // gasolineras
+  const reach=R.cands.filter(c=>c.reach), far=R.cands.filter(c=>!c.reach).sort((a,b)=>a.routeKm-b.routeKm).slice(0,40);
+  const prices=reach.map(c=>c.price);
+  [...far,...reach].forEach(c=>{
+    const s=c.s, col=c.reach?pColor(c.price,prices):'#888';
+    const el=document.createElement('div'); el.className='pw'; if(!c.reach) el.style.opacity='.55';
+    el.innerHTML=`<div class="pb" style="--pc:${col}"><div class="plogo">${logoHtml(s.brand,26)}</div><span class="pp" style="color:${col};text-shadow:0 1px 3px rgba(0,0,0,0.6)">${c.price.toFixed(3).replace('.',',')}</span></div><div class="pt"></div>`;
+    el.addEventListener('click',e=>{ e.stopPropagation(); openSheet(s); });
+    L.marker([s.lat,s.lon],{icon:L.divIcon({html:el,className:'',iconAnchor:[40,42]})}).addTo(routeLayer);
+    activateLogos(el);
+  });
+  map.fitBounds(L.latLngBounds(line).pad(0.12),{paddingBottomRight:[0,Math.round(innerHeight*0.55)],paddingTopLeft:[0,150]});
+}
+
+document.getElementById('rtbtn').addEventListener('click',()=>{ document.getElementById('rtpanel').classList.contains('on')?document.getElementById('rtpanel').classList.toggle('min'):openRoute(); });
+document.getElementById('rtclose').addEventListener('click',closeRoute);
+document.getElementById('rtmin').addEventListener('click',()=>document.getElementById('rtpanel').classList.toggle('min'));
+document.getElementById('rtgo').addEventListener('click',routeGo);
+document.getElementById('rtdest').addEventListener('input',e=>{ routeDest=null; clearTimeout(rtAcTimer); rtAcTimer=setTimeout(()=>rtSearch(e.target.value.trim()),500); });
+document.querySelectorAll('#rtfuel .rtchip').forEach(b=>b.addEventListener('click',()=>{ setFuel(b.dataset.fuel); document.querySelectorAll('#rtfuel .rtchip').forEach(x=>x.classList.toggle('on',x.dataset.fuel===fuel)); }));
 
 // ══════════════════════════════════════
 // EVENTS
