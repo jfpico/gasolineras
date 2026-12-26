@@ -577,7 +577,7 @@ function saveAppState(){
   }catch{}
 }
 let lastUpdateDate = "Actualizado recientemente";
-let lastFetchTs = 0;
+let lastFetchTs = 0, lastCacheErr = '';
 function showInfoDate(ts){
   const el=document.getElementById('infodate'); if(!el||!ts) return;
   const m=Math.max(0,Math.round((Date.now()-ts)/60000));
@@ -585,7 +585,8 @@ function showInfoDate(ts){
   el.textContent=`Precios: ${lastUpdateDate} · actualizado ${ago}`;
 }
 const CACHE_KEY='gas_min_v1', CACHE_TTL=90*60*1000;
-const MINETUR_BASE='https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+const MINETUR_BASES=['https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/','https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/'];
+const MINETUR_BASE=MINETUR_BASES[0];
 
 // Tabla de provincias: [idProv, idCCAA, latMin, latMax, lonMin, lonMax]
 const PROVS=[
@@ -680,15 +681,32 @@ function loadCacheNivel(nivel,id){
 function saveCacheNivel(nivel,id,data){
   if(!data?.length) return;
   if(!data.some(s=>s.prices?.G95||s.prices?.GOA)) return;
-  try{ localStorage.setItem(cacheKey(nivel,id), JSON.stringify({ts:Date.now(),fecha:lastUpdateDate,data})); }catch{}
+  const payload=JSON.stringify({ts:Date.now(),fecha:lastUpdateDate,data});
+  try{ localStorage.setItem(cacheKey(nivel,id), payload); }
+  catch(e){
+    // Cuota llena: liberar cachés regionales y de eléctricos y reintentar
+    try{
+      Object.keys(localStorage).filter(k=>/^gas_(prov|ccaa)_/.test(k)||k===EV_CACHE_KEY).forEach(k=>localStorage.removeItem(k));
+      localStorage.setItem(cacheKey(nivel,id), payload);
+    }catch(e2){ lastCacheErr='No se pudo guardar caché: '+(e2.name||'error'); }
+  }
 }
 // Aliases de compatibilidad
 function loadCache(){ return loadCacheNivel('nat',null); }
 function saveCache(data){ return saveCacheNivel('nat',null,data); }
 
 async function fetchAndTransform(url,timeout){
-  const res=await fetchWithTimeout(url, {}, timeout);
-  if(!res.ok) throw new Error('HTTP '+res.status);
+  // Prueba el dominio nuevo y, si falla, el antiguo (url = MINETUR_BASE + sufijo)
+  const suffix=url.slice(MINETUR_BASE.length);
+  let res=null, lastErr=null;
+  for(const base of MINETUR_BASES){
+    try{
+      const r=await fetchWithTimeout(base+suffix, {}, timeout);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      res=r; break;
+    }catch(e){ lastErr=e; }
+  }
+  if(!res) throw lastErr||new Error('Sin respuesta');
   const data=await res.json();
   if(!data.ListaEESSPrecio?.length) throw new Error('Lista vacía');
   if(data.Fecha){
@@ -1618,10 +1636,12 @@ async function main(){
         setPill('success','Precios actualizados');
       }
     }catch(e){
+      const why=(e&&(e.message||e.name))||'error';
+      console.error('Nacional:',e);
       if(!allStations.length){
-        setLoad(true,'Error de conexión','No se pudo conectar. Comprueba tu internet.',true);
+        setLoad(true,'Error de conexión','No se pudo conectar ('+why+'). Comprueba tu internet.',true);
       } else {
-        setPill('error','Sin conexión · usando datos parciales');
+        setPill('error','Datos parciales · '+why);
       }
     }
   } else {
@@ -1641,7 +1661,7 @@ async function main(){
         setPill('success','Precios actualizados');
       }
     }catch(e){
-      setLoad(true,'Error de conexión','No se pudo conectar. Comprueba tu internet.',true);
+      setLoad(true,'Error de conexión','No se pudo conectar ('+((e&&(e.message||e.name))||'error')+'). Comprueba tu internet.',true);
     }
   }
 }
