@@ -745,7 +745,7 @@ function initMap(lat,lon){
   if(savedState.mapType==='satellite') applyMapType(true,false);
 
   // Un solo listener de moveend — renderiza según el modo activo
-  map.on('moveend',()=>{ if(evMode) renderEVMarkers(); else renderMarkers(); });
+  map.on('moveend',()=>{ if(evMode) renderEVMarkers(); else { renderMarkers(); scheduleEnsure(); } });
 }
 
 function applyMapType(satellite,persist=true) {
@@ -1514,156 +1514,106 @@ function getGeo(timeout=4000){
   });
 }
 
-// Refresca nacional en background tras mostrar caché stale
-function refreshNacionalBackground(prevTs){
-  setPill('loading','Actualizando precios…');
-  fetchNacional().then(sts=>{
-    if(sts?.length){
-      allStations=sts; saveCacheNivel('nat',null,sts); showInfoDate(Date.now());
-      buildMapBrandBtns(); renderMarkers();
-      if(document.getElementById('lpanel').classList.contains('on')){ buildBrandBtns(); renderList(); }
-      setPill('success','Precios actualizados');
-    }
-  }).catch(()=>{
-    const mins=Math.max(1, Math.round((Date.now()-prevTs)/60000));
-    setPill('error',`Sin conexión · datos de hace ${mins} min`);
-  });
-}
+// ══════════════════════════════════════
+// CARGA PROGRESIVA POR PROVINCIAS (solo lo que se ve en pantalla)
+// ══════════════════════════════════════
+const provTs={}, provBusy=new Set(), provFailAt={};
+const MAX_PROV_VIEW=4;
+let ensureTimer=null;
 
-let refreshing=false;
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'||!dataReady||refreshing) return;
-  const ts=lastFetchTs||0;
-  showInfoDate(ts);
-  if(Date.now()-ts>CACHE_TTL){
-    refreshing=true;
-    refreshNacionalBackground(ts||Date.now());
-    setTimeout(()=>{refreshing=false;},30000);
+function provsInView(){
+  if(!map) return [];
+  const b=map.getBounds().pad(0.15), c=map.getCenter();
+  return PROVS
+    .filter(p=>!(p[3]<b.getSouth()||p[2]>b.getNorth()||p[5]<b.getWest()||p[4]>b.getEast()))
+    .map(p=>({id:p[0],d:Math.hypot(c.lat-(p[2]+p[3])/2,c.lng-(p[4]+p[5])/2)}))
+    .sort((x,y)=>x.d-y.d).slice(0,MAX_PROV_VIEW).map(x=>x.id);
+}
+function absorbStations(sts){
+  allStations=mergeStations(allStations,sts); dataReady=true;
+  buildMapBrandBtns(); renderMarkers();
+  if(document.getElementById('lpanel').classList.contains('on')){ buildBrandBtns(); renderList(); }
+  startEVPreload();
+}
+function updateInfoAge(){
+  const ts=provsInView().map(id=>provTs[id]).filter(Boolean);
+  if(!ts.length) return;
+  lastFetchTs=Math.min(...ts);
+  showInfoDate(lastFetchTs);
+}
+async function loadProv(id){
+  if(provBusy.has(id)) return;
+  const now=Date.now();
+  if(provTs[id] && now-provTs[id]<CACHE_TTL) return;
+  if(provFailAt[id] && now-provFailAt[id]<20000) return;
+  if(!provTs[id]){
+    const c=loadCacheNivel('prov',id);
+    if(c?.data?.length){
+      provTs[id]=c.ts; absorbStations(c.data); updateInfoAge();
+      if(!c.stale) return;
+    }
   }
+  provBusy.add(id);
+  if(!provTs[id]) setPill('loading','Cargando precios de la zona…');
+  try{
+    const sts=await fetchByProvincia(id);
+    if(sts?.length){ provTs[id]=Date.now(); saveCacheNivel('prov',id,sts); absorbStations(sts); }
+    delete provFailAt[id];
+    setPill('success','Precios actualizados');
+  }catch(e){
+    provFailAt[id]=Date.now();
+    console.error('Provincia',id,e);
+    if(provTs[id]){
+      const mins=Math.max(1,Math.round((Date.now()-provTs[id])/60000));
+      setPill('error',`Ministerio no responde · datos de hace ${mins>=120?Math.round(mins/60)+' h':mins+' min'}`);
+    } else if(!dataReady){
+      setPill('error','Ministerio no responde · reintentando…');
+    } else {
+      setPill('error','Sin datos de esta zona aún · reintentando…');
+    }
+  }finally{
+    provBusy.delete(id); updateInfoAge();
+  }
+}
+function ensureViewData(){ if(!map||evMode) return; provsInView().forEach(loadProv); }
+function scheduleEnsure(){ clearTimeout(ensureTimer); ensureTimer=setTimeout(ensureViewData,300); }
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!map) return;
+  ensureViewData(); updateInfoAge();
 });
+setInterval(()=>{ if(document.visibilityState==='visible') ensureViewData(); },30000);
+
+function saveLastPos(g){ try{ localStorage.setItem('gas_lastpos',JSON.stringify({lat:g.lat,lon:g.lon})); }catch(e){} }
 
 async function main(){
   document.getElementById('lerrbtn').onclick = () => { setLoad(false); main(); };
+  // La descarga nacional ya no se usa: liberar el espacio que ocupaba
+  try{ localStorage.removeItem('gas_nat'); localStorage.removeItem('gas_min_v1'); }catch(e){}
 
-  // Geolocalización en paralelo (no bloquea nada más adelante)
   const geoPromise = getGeo(4000);
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem('gas_lastpos')||'null'); }catch(e){}
+  let geo=null, start=saved;
+  // Con última posición conocida el mapa sale al instante; si no, se espera al GPS
+  if(!start){ geo=await geoPromise; start=geo; if(geo) saveLastPos(geo); }
 
-  // 1) ¿Caché nacional?
-  const cacheNat = loadCacheNivel('nat',null);
-
-  // CASO A: caché nacional fresco → todo desde caché, fin
-  if(cacheNat && !cacheNat.stale){
-    allStations=cacheNat.data; dataReady=true;
-    const geo = await geoPromise;
-    const lat = geo?.lat ?? 40.4168, lon = geo?.lon ?? -3.7038;
-    userPos = {lat,lon};
-    initMap(lat,lon);
-    if(geo) updateUserMarker(lat,lon);
-    setLoad(false); buildMapBrandBtns(); renderMarkers(); startEVPreload();
-    lastFetchTs=cacheNat.ts; showInfoDate(cacheNat.ts);
-    return;
-  }
-
-  // CASO B: caché nacional stale → mostrar YA + refrescar en background
-  if(cacheNat && cacheNat.stale){
-    allStations=cacheNat.data; dataReady=true;
-    const geo = await geoPromise;
-    const lat = geo?.lat ?? 40.4168, lon = geo?.lon ?? -3.7038;
-    userPos = {lat,lon};
-    initMap(lat,lon);
-    if(geo) updateUserMarker(lat,lon);
-    setLoad(false); buildMapBrandBtns(); renderMarkers(); startEVPreload();
-    showInfoDate(cacheNat.ts);
-    refreshNacionalBackground(cacheNat.ts);
-    return;
-  }
-
-  // CASO C: sin caché nacional → pintar mapa YA y arrancar cascada
+  const lat=start?.lat ?? 40.0, lon=start?.lon ?? -3.5;
+  userPos={lat,lon};
+  if(!map) initMap(lat,lon);
+  if(start) updateUserMarker(lat,lon); else map.setView([40.0,-3.5],6);
   setLoad(false);
-  const geo = await geoPromise;
+  ensureViewData();
 
-  if(geo){
-    // CON geolocalización: mapa centrado en el usuario + cascada provincia → CCAA → nacional
-    userPos = {lat:geo.lat, lon:geo.lon};
-    initMap(geo.lat, geo.lon);
-    updateUserMarker(geo.lat, geo.lon);
-
-    const det = detectProvincia(geo.lat, geo.lon);
-
-    // Caché de provincia (si existe, mostrar al instante mientras avanza la cascada)
-    if(det){
-      const cacheProv = loadCacheNivel('prov',det.prov);
-      if(cacheProv?.data?.length){
-        allStations=cacheProv.data; dataReady=true;
-        buildMapBrandBtns(); renderMarkers(); startEVPreload();
-      }
-    }
-
-    setPill('loading','Cargando precios cercanos…');
-
-    // 6a) Provincia
-    if(det){
-      try{
-        const sts = await fetchByProvincia(det.prov);
-        if(sts?.length){
-          allStations = sts; dataReady=true;
-          saveCacheNivel('prov',det.prov,sts);
-          buildMapBrandBtns(); renderMarkers(); startEVPreload();
-        }
-      }catch(e){}
-      setPill('loading','Ampliando cobertura…');
-
-      // 6b) CCAA
-      try{
-        const sts = await fetchByCCAA(det.ccaa);
-        if(sts?.length){
-          allStations = mergeStations(allStations, sts); dataReady=true;
-          saveCacheNivel('ccaa',det.ccaa,sts);
-          buildMapBrandBtns(); renderMarkers(); startEVPreload();
-        }
-      }catch(e){}
-      setPill('loading','Cargando todo el país…');
-    }
-
-    // 6c) Nacional
-    try{
-      const sts = await fetchNacional();
-      if(sts?.length){
-        allStations = sts; dataReady=true;
-        saveCacheNivel('nat',null,sts);
-        buildMapBrandBtns(); renderMarkers(); startEVPreload();
-        if(document.getElementById('lpanel').classList.contains('on')){ buildBrandBtns(); renderList(); }
-        setPill('success','Precios actualizados');
-      }
-    }catch(e){
-      const why=(e&&(e.message||e.name))||'error';
-      console.error('Nacional:',e);
-      if(!allStations.length){
-        setLoad(true,'Error de conexión','No se pudo conectar ('+why+'). Comprueba tu internet.',true);
-      } else {
-        setPill('error','Datos parciales · '+why);
-      }
-    }
-  } else {
-    // SIN geolocalización: mapa de toda España + fetch directo nacional (sin cascada)
-    userPos = {lat:40.0, lon:-3.5};
-    initMap(40.0,-3.5);
-    map.setView([40.0,-3.5], 6);
-
-    setPill('loading','Cargando precios de toda España…');
-    try{
-      const sts = await fetchNacional();
-      if(sts?.length){
-        allStations = sts; dataReady=true;
-        saveCacheNivel('nat',null,sts);
-        buildMapBrandBtns(); renderMarkers(); startEVPreload();
-        if(document.getElementById('lpanel').classList.contains('on')){ buildBrandBtns(); renderList(); }
-        setPill('success','Precios actualizados');
-      }
-    }catch(e){
-      setLoad(true,'Error de conexión','No se pudo conectar ('+((e&&(e.message||e.name))||'error')+'). Comprueba tu internet.',true);
-    }
-  }
+  // GPS real: recentrar si se ha movido
+  if(!geo) geoPromise.then(g=>{
+    if(!g) return;
+    saveLastPos(g);
+    const moved=start?hav(start.lat,start.lon,g.lat,g.lon):0;
+    userPos={lat:g.lat,lon:g.lon};
+    updateUserMarker(g.lat,g.lon);
+    if(!start||moved>1){ map.setView([g.lat,g.lon],map.getZoom()); }
+    updateCircle(); ensureViewData(); renderMarkers();
+  });
 }
 
 // ══════════════════════════════════════
