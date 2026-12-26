@@ -687,7 +687,7 @@ function loadCache(){ return loadCacheNivel('nat',null); }
 function saveCache(data){ return saveCacheNivel('nat',null,data); }
 
 async function fetchAndTransform(url,timeout){
-  const res=await fetchWithTimeout(url, {cache:'no-store'}, timeout);
+  const res=await fetchWithTimeout(url, {}, timeout);
   if(!res.ok) throw new Error('HTTP '+res.status);
   const data=await res.json();
   if(!data.ListaEESSPrecio?.length) throw new Error('Lista vacía');
@@ -701,7 +701,10 @@ async function fetchAndTransform(url,timeout){
 }
 async function fetchByProvincia(id){ return fetchAndTransform(MINETUR_BASE+'FiltroProvincia/'+id, 12000); }
 async function fetchByCCAA(id){ return fetchAndTransform(MINETUR_BASE+'FiltroCCAA/'+id, 15000); }
-async function fetchNacional(){ return fetchAndTransform(MINETUR_BASE, 20000); }
+async function fetchNacional(){
+  try{ return await fetchAndTransform(MINETUR_BASE, 30000); }
+  catch(e){ await new Promise(r=>setTimeout(r,1500)); return await fetchAndTransform(MINETUR_BASE, 30000); }
+}
 async function fetchMinisterio(){ return fetchNacional(); }
 
 // Capas del mapa
