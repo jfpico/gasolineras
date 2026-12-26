@@ -119,6 +119,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--fon
 .bestx{position:absolute;top:-11px;right:-5px;width:26px;height:26px;border-radius:50%;background:#1c281c;border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:10px;color:#d5e4d3}
 body.hasbest #locbtn,body.hasbest #infobtn,body.hasbest #satbtn,body.hasbest #drvbtn,body.hasbest #rtbtn,body.hasbest #infopanel{margin-bottom:68px}
 
+.ptpin{font-size:30px;line-height:34px;text-align:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+
 /* Precios sin sitio: punto de color */
 .pdot{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pdot i{width:14px;height:14px;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,0.6)}
@@ -443,6 +445,7 @@ body.hasbest #locbtn,body.hasbest #infobtn,body.hasbest #satbtn,body.hasbest #dr
   <div class="inforow"><span>🗓</span> <span id="infodate">Actualizando...</span></div>
   <div class="inforow"><span>⛽</span> <span id="infocount">Buscando estaciones...</span></div>
   <div class="inforow" style="font-size:11px;color:var(--text3)"><span>🟢</span> <span>Puntos: más gasolineras. Acerca el mapa o tócalos</span></div>
+  <div class="inforow" style="font-size:11px;color:var(--text3)"><span>📍</span> <span>Toca el mapa para ver la mejor opción en otro sitio</span></div>
   <div class="inforow" style="font-size:11px;color:var(--text3)"><span>🗺️</span> <span>Mapa: CC BY 4.0 scne.es (IGN) · Satélite: © Esri</span></div>
 </div>
 
@@ -707,13 +710,18 @@ const savedState=loadAppState();
 let map, userPos=null, userMarker=null, allStations=[];
 let mapMarkers=[], distCircle=null, selId=null, dataReady=false, routeActive=false;
 let fuel=savedState.fuel||localStorage.getItem('gas_fuel')||'G95', distKm=Number(savedState.distKm)||0, brands=new Set(Array.isArray(savedState.brands)?savedState.brands:[]), sortPrice=true, sortDist=true;
+// Radio de la Lista (0 = todas), aparte del filtro del mapa; en Favoritos se usa favKm
+let listKm=savedState.listKm??(distKm||25), favKm=0;
+// Punto tocado en el mapa («estoy ahí» o «voy a ir ahí»); null = tu ubicación
+let bestPt=null, ptMarker=null;
+function org(){ return bestPt||userPos; }
 let openOnly=!!savedState.openOnly, bestHidden=false;
 let showFavsOnly = false;
 let favListMode = 'both';
 function saveAppState(){
   try{
     localStorage.setItem(APP_STATE_KEY,JSON.stringify({
-      fuel, distKm, openOnly, brands:[...brands], mapType:isSatellite?'satellite':'normal',
+      fuel, distKm, listKm, openOnly, brands:[...brands], mapType:isSatellite?'satellite':'normal',
       evDistKm, evMinPow, evConnType
     }));
     localStorage.setItem('gas_fuel',fuel);
@@ -922,9 +930,14 @@ function syncFilterBtn(){
 // MEJOR OPCIÓN CERCA (precio + gasto de ir y volver)
 // ══════════════════════════════════════
 function bestNear(){
-  if(!userPos||!dataReady) return null;
-  const R=distKm||10, car=rtCar(), L=car.cap>0?car.cap:50, cons=car.cons>0?car.cons:6.5;
-  const near=allStations.filter(s=>s.prices[fuel]>0).map(s=>({s,p:s.prices[fuel],d:hav(userPos.lat,userPos.lon,s.lat,s.lon)})).filter(x=>x.d<=R);
+  if(!org()||!dataReady) return null;
+  // Hasta 10 km; si no hay ninguna abierta, hasta 25
+  for(const R of distKm?[distKm]:[10,25]){ const b=bestWithin(org(),R); if(b) return b; }
+  return null;
+}
+function bestWithin(o,R){
+  const car=rtCar(), L=car.cap>0?car.cap:50, cons=car.cons>0?car.cons:6.5;
+  const near=allStations.filter(s=>s.prices[fuel]>0).map(s=>({s,p:s.prices[fuel],d:hav(o.lat,o.lon,s.lat,s.lon)})).filter(x=>x.d<=R);
   if(!near.length) return null;
   const avg=near.reduce((t,x)=>t+x.p,0)/near.length;
   let best=null;
@@ -938,6 +951,31 @@ function bestNear(){
   if(best){ best.save=(avg-best.p)*L-best.trip; best.L=L; }
   return best;
 }
+// Marca (o quita, con null) el punto desde el que se busca
+function setBestPoint(p){
+  if(!p&&!bestPt) return;
+  bestPt=p; bestKey='';
+  if(ptMarker){ map.removeLayer(ptMarker); ptMarker=null; }
+  if(p){
+    bestHidden=false;
+    ptMarker=L.marker([p.lat,p.lon],{icon:L.divIcon({html:'<div class="ptpin">📍</div>',className:'',iconSize:[34,34],iconAnchor:[17,32]}),interactive:false,zIndexOffset:1500}).addTo(map);
+    rtProvsAt(p.lat,p.lon).forEach(id=>loadProv(id,true));
+  }
+  updateCircle(); renderAll();
+}
+// Un toque marca el punto; doble toque (zoom) o cerrar el teclado/buscador, no
+let tapTimer=null, tapSkip=false;
+function bindMapTap(){
+  document.addEventListener('pointerdown',()=>{
+    tapSkip=infoOpen||document.activeElement===document.getElementById('sinput')||document.getElementById('autocomplete').style.display==='block';
+  },true);
+  map.on('click',e=>{
+    clearTimeout(tapTimer);
+    if(tapSkip||evMode||routeActive||driving) return;
+    tapTimer=setTimeout(()=>setBestPoint({lat:e.latlng.lat,lon:e.latlng.lng}),280);
+  });
+  map.on('dblclick zoomstart dragstart',()=>clearTimeout(tapTimer));
+}
 function goNav(s){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   window.open(ios?`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving`,'_blank');
@@ -945,18 +983,27 @@ function goNav(s){
 let bestKey='', bestId=null;
 function updateBest(){
   const el=document.getElementById('best');
-  const b=(evMode||routeActive||driving||bestHidden)?null:bestNear();
+  const off=evMode||routeActive||driving||bestHidden, b=off?null:bestNear();
+  if(!off&&!b&&bestPt){
+    // Punto marcado sin resultados: decirlo en vez de esconder la tarjeta
+    const wait=rtProvsAt(bestPt.lat,bestPt.lon).some(id=>provBusy.has(id)), k=wait?'espera':'nada';
+    bestId=null; el.classList.add('on'); document.body.classList.add('hasbest');
+    if(bestKey===k) return; bestKey=k;
+    el.innerHTML=`<div class="besti"><div class="bestt">📍 Punto marcado</div><div class="bestd">${wait?'Buscando la mejor opción…':rtProvsAt(bestPt.lat,bestPt.lon).some(id=>provTs[id])?`Ninguna abierta con ${FUELS[fuel].label} a menos de ${distKm||25} km`:'Sin datos de precios en esta zona'}</div></div><div class="bestx">✕</div>`;
+    el.onclick=null; el.querySelector('.bestx').onclick=e=>{ e.stopPropagation(); setBestPoint(null); };
+    return;
+  }
   bestId=b?b.s.id:null;
   el.classList.toggle('on',!!b); document.body.classList.toggle('hasbest',!!b);
   if(!b){ bestKey=''; return; }
   const s=b.s, km=b.d<1?Math.round(b.d*1000)+' m':b.d.toFixed(1).replace('.',',')+' km';
   const save=Math.round(b.save), sv=save>=1?`ahorras ${save} € en ${Math.round(b.L)} L`:(openInfo(s).txt||'precio y cercanía');
-  const key=[s.id,fuel,b.p,km,sv].join('|'); if(key===bestKey) return; bestKey=key;
-  el.innerHTML=`${stLogo(s,38)}<div class="besti"><div class="bestt">⭐ Mejor opción cerca</div><div class="bestn">${esc(stName(s))}</div><div class="bestd">${km} · ${sv}</div></div><div class="bestp">${b.p.toFixed(3).replace('.',',')}</div><div class="bestgo">Ir</div><div class="bestx">✕</div>`;
+  const key=[s.id,fuel,b.p,km,sv,!!bestPt].join('|'); if(key===bestKey) return; bestKey=key;
+  el.innerHTML=`${stLogo(s,38)}<div class="besti"><div class="bestt">${bestPt?'📍 Mejor cerca del punto':'⭐ Mejor opción cerca'}</div><div class="bestn">${esc(stName(s))}</div><div class="bestd">${km} · ${sv}</div></div><div class="bestp">${b.p.toFixed(3).replace('.',',')}</div><div class="bestgo">Ir</div><div class="bestx">✕</div>`;
   activateLogos(el);
   el.onclick=()=>{ map.flyTo([s.lat,s.lon],15,{duration:.5}); setTimeout(()=>openSheet(s),600); };
   el.querySelector('.bestgo').onclick=e=>{ e.stopPropagation(); goNav(s); };
-  el.querySelector('.bestx').onclick=e=>{ e.stopPropagation(); bestHidden=true; updateBest(); };
+  el.querySelector('.bestx').onclick=e=>{ e.stopPropagation(); if(bestPt) setBestPoint(null); else { bestHidden=true; updateBest(); } };
 }
 
 // ══════════════════════════════════════
@@ -1112,7 +1159,7 @@ function initMap(lat,lon){
   labelsLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',opacity:1});
   roadsLayer  = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'overlayPane',opacity:0.95});
 
-  baseLayer.addTo(map);
+  baseLayer.addTo(map); bindMapTap();
   if(savedState.mapType==='satellite') applyMapType(true,false);
 
   // Un solo listener de moveend — renderiza según el modo activo
@@ -1157,7 +1204,7 @@ function clearM(){mapMarkers.forEach(m=>map.removeLayer(m));mapMarkers=[];}
 
 function getPool(){
   let pool=allStations;
-  if(distKm>0&&userPos)pool=pool.filter(s=>hav(userPos.lat,userPos.lon,s.lat,s.lon)<=distKm);
+  if(distKm>0&&org())pool=pool.filter(s=>hav(org().lat,org().lon,s.lat,s.lon)<=distKm);
   if(brands.size>0)pool=pool.filter(s=>brands.has(s.brand));
   if(openOnly)pool=pool.filter(s=>openInfo(s).open!==false);
   return pool;
@@ -1165,7 +1212,7 @@ function getPool(){
 function updateCircle(){
   if(!map)return;
   if(distCircle){map.removeLayer(distCircle);distCircle=null;}
-  if(distKm>0&&userPos)distCircle=L.circle([userPos.lat,userPos.lon],{radius:distKm*1000,color:'#4CD964',weight:1.5,fillColor:'#4CD964',fillOpacity:.04,dashArray:'6 4'}).addTo(map);
+  if(distKm>0&&org())distCircle=L.circle([org().lat,org().lon],{radius:distKm*1000,color:'#4CD964',weight:1.5,fillColor:'#4CD964',fillOpacity:.04,dashArray:'6 4'}).addTo(map);
 }
 
 function renderAll(){ renderMarkers(); renderList(); if(typeof driving!=='undefined'&&driving)updateDrive(true); }
@@ -1180,10 +1227,10 @@ function renderMarkers(){
   const bounds=map.getBounds().pad(pad);
   const pool=getPool();
   let vis=pool.filter(s=>bounds.contains([s.lat,s.lon]));
-  if(userPos)vis=vis.map(s=>({...s,dist:hav(userPos.lat,userPos.lon,s.lat,s.lon)}));
+  if(org())vis=vis.map(s=>({...s,dist:hav(org().lat,org().lon,s.lat,s.lon)}));
   const wP=vis.filter(s=>s.prices[fuel]>0);
   const noP=vis.filter(s=>!s.prices[fuel]);
-  const effSortDist=sortDist&&!!userPos;
+  const effSortDist=sortDist&&!!org();
   if(sortPrice&&effSortDist){ wP.sort((a,b)=>{const d=a.prices[fuel]-b.prices[fuel];return d!==0?d:((a.dist||999)-(b.dist||999));}); noP.sort((a,b)=>(a.dist||999)-(b.dist||999)); }
   else if(sortPrice){ wP.sort((a,b)=>a.prices[fuel]-b.prices[fuel]); }
   else if(effSortDist){ wP.sort((a,b)=>(a.dist||999)-(b.dist||999)); noP.sort((a,b)=>(a.dist||999)-(b.dist||999)); }
@@ -1317,7 +1364,18 @@ function setSort(key){
   renderAll();
 }
 
+// Centro de la Lista: tú, salvo que estés mirando otra zona en el mapa
+function listRef(){
+  if(map&&map.getZoom()>=10){
+    const c=map.getCenter();
+    if(!org()||hav(org().lat,org().lon,c.lat,c.lng)>50) return {lat:c.lat,lon:c.lng,txt:' de la zona del mapa'};
+  }
+  return bestPt?{...bestPt,txt:' del punto marcado'}:userPos;
+}
+function setListKm(km){ if(showFavsOnly) favKm=km; else { listKm=km; saveAppState(); } if(!listRef()) warnNoPos(km); renderList(); }
 function renderList(){
+  const ref=listRef(), km=ref?(showFavsOnly?favKm:listKm):0;
+  document.querySelectorAll('.ldbtn').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.km)===km));
   const c=document.getElementById('lbody'); if(!c)return;
   if(!dataReady){c.innerHTML='<div class="lempty">⛽ Cargando datos…</div>';return;}
   
@@ -1341,14 +1399,14 @@ function renderList(){
     evFavItems=Object.values(saved).filter(s=>myFavs.has(s.id));
   }
   
-  if(distKm>0&&userPos)pool=pool.filter(s=>hav(userPos.lat,userPos.lon,s.lat,s.lon)<=distKm);
+  if(km>0)pool=pool.filter(s=>hav(ref.lat,ref.lon,s.lat,s.lon)<=km);
   if(brands.size>0)pool=pool.filter(s=>brands.has(s.brand));
   if(openOnly)pool=pool.filter(s=>openInfo(s).open!==false);
   if(showFavsOnly&&pool.length<favTotal) favNote+=`<div class="lempty" style="padding:14px">${favTotal-pool.length} oculto${favTotal-pool.length>1?'s':''} por tus filtros.<br><span style="color:var(--green);cursor:pointer;display:inline-block;padding:10px" onclick="clearFilt()">Limpiar filtros</span></div>`;
-  if(userPos)pool=pool.map(s=>({...s,dist:hav(userPos.lat,userPos.lon,s.lat,s.lon)}));
+  if(org())pool=pool.map(s=>({...s,dist:hav(org().lat,org().lon,s.lat,s.lon)}));
   
   const wP=pool.filter(s=>s.prices[fuel]>0); const noP=pool.filter(s=>!s.prices[fuel]);
-  const effSortDist=sortDist&&!!userPos; 
+  const effSortDist=sortDist&&!!org(); 
   if(sortPrice&&effSortDist){ wP.sort((a,b)=>{const d=a.prices[fuel]-b.prices[fuel];return d!==0?d:((a.dist||999)-(b.dist||999));}); noP.sort((a,b)=>(a.dist||999)-(b.dist||999)); } 
   else if(sortPrice){ wP.sort((a,b)=>a.prices[fuel]-b.prices[fuel]); } 
   else if(effSortDist){ wP.sort((a,b)=>(a.dist||999)-(b.dist||999)); noP.sort((a,b)=>(a.dist||999)-(b.dist||999)); }
@@ -1357,7 +1415,7 @@ function renderList(){
   let sub=showFavsOnly
     ? `${sorted.length} gas · ${evFavItems.length} eléctricos`
     : `${sorted.length} estaciones`;
-  if(distKm>0)sub+=` · ${distKm} km`; if(brands.size>0)sub+=` · ${brands.size} marca${brands.size>1?'s':''}`;
+  if(km>0)sub+=` · a menos de ${km} km${ref.txt||''}`; if(brands.size>0)sub+=` · ${brands.size} marca${brands.size>1?'s':''}`;
   const lhsub=document.getElementById('lhsub'); if(lhsub)lhsub.textContent=sub;
   
   if(!sorted.length && !evFavItems.length){
@@ -1427,7 +1485,7 @@ function renderList(){
   activateLogos(c);
 }
 function clearFilt(){
-  brands.clear();distKm=0;openOnly=false; syncBrandUI(); syncOpenUI(); saveAppState();
+  brands.clear();distKm=0;listKm=0;favKm=0;openOnly=false; syncBrandUI(); syncOpenUI(); saveAppState();
   document.querySelectorAll('.dtag').forEach(t=>t.classList.toggle('on',parseInt(t.dataset.km)===0));
   document.querySelectorAll('.ldbtn').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.km)===0));
   updateCircle(); renderAll();
@@ -1487,6 +1545,7 @@ async function goToPlace(r){
     if(!pos){ setPill('error','No encuentro ese lugar'); return; }
     setPill('hide');
   }
+  if(!evMode&&!routeActive&&!driving) setBestPoint({lat:pos.lat,lon:pos.lon});
   map.flyTo([pos.lat,pos.lon],r.type==='cp'?14:13,{duration:.5});
 }
 function buildAC(q){
@@ -1527,11 +1586,12 @@ function setTab(t){
       openEVPanel();
     } else {
       document.querySelector('.lhtit').textContent='Gasolineras';
+      syncModoListaButtons('gas');
       openList();
       closeEVPanel();
     }
   } else if(t==='favs'){
-    showFavsOnly=true;
+    showFavsOnly=true; favKm=0;
     favListMode='both';
     if(evMode) deactivateEVMode();
     document.querySelector('.lhtit').textContent='Tus Favoritos';
@@ -2077,7 +2137,7 @@ async function loadProv(id,quiet){
       setPill('error','Sin datos de esta zona aún · reintentando…');
     }
   }finally{
-    provBusy.delete(id); updateInfoAge();
+    provBusy.delete(id); updateInfoAge(); if(bestPt) updateBest();
   }
 }
 function ensureViewData(){ if(!map||evMode) return; provsInView().forEach(id=>loadProv(id)); }
@@ -2370,7 +2430,7 @@ document.querySelectorAll('#rtfuel .rtchip').forEach(b=>b.addEventListener('clic
 // ══════════════════════════════════════
 function setFuel(f){ fuel=f; saveAppState(); checkDrops(); document.querySelectorAll('.ftab').forEach(b=>b.classList.toggle('on',b.dataset.fuel===f)); document.querySelectorAll('.lfbtn').forEach(b=>b.classList.toggle('on',b.dataset.fuel===f)); closeSheet(); renderAll(); }
 function warnNoPos(km){ if(km>0&&!userPos) setPill('error','Activa la ubicación para filtrar por distancia'); }
-function setDistKm(km){ warnNoPos(km); distKm=km; saveAppState(); document.querySelectorAll('.dtag').forEach(t=>t.classList.toggle('on',parseInt(t.dataset.km)===km)); document.querySelectorAll('.ldbtn').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.km)===km)); updateCircle(); if(km>0&&userPos&&map)map.flyTo([userPos.lat,userPos.lon],km<=5?14:km<=10?13:km<=25?12:11,{duration:.5}); renderAll(); }
+function setDistKm(km){ if(!bestPt) warnNoPos(km); distKm=km; listKm=km||25; saveAppState(); document.querySelectorAll('.dtag').forEach(t=>t.classList.toggle('on',parseInt(t.dataset.km)===km)); document.querySelectorAll('.ldbtn').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.km)===km)); updateCircle(); if(km>0&&org()&&map)map.flyTo([org().lat,org().lon],km<=5?14:km<=10?13:km<=25?12:11,{duration:.5}); renderAll(); }
 document.querySelectorAll('.ftab').forEach(b=>b.addEventListener('click',()=>setFuel(b.dataset.fuel)));
 document.querySelectorAll('.lfbtn').forEach(b=>b.addEventListener('click',()=>setFuel(b.dataset.fuel)));
 // Sincronizar botones con el estado guardado
@@ -2386,7 +2446,7 @@ document.querySelectorAll('#evpanel .evfbtn[data-km]').forEach(b=>b.classList.to
 document.querySelectorAll('#evpanel .evfbtn[data-pw]').forEach(b=>b.classList.toggle('on',parseInt(b.dataset.pw)===evMinPow));
 document.querySelectorAll('#evpanel .evfbtn[data-conn]').forEach(b=>b.classList.toggle('on',b.dataset.conn===evConnType));
 document.querySelectorAll('.dtag').forEach(t=>t.addEventListener('click',()=>setDistKm(parseInt(t.dataset.km)||0)));
-document.querySelectorAll('.ldbtn').forEach(b=>b.addEventListener('click',()=>setDistKm(parseInt(b.dataset.km)||0)));
+document.querySelectorAll('.ldbtn').forEach(b=>b.addEventListener('click',()=>setListKm(parseInt(b.dataset.km)||0)));
 document.querySelectorAll('.msortbtn').forEach(b=>b.addEventListener('click',()=>setSort(b.dataset.sort)));
 document.getElementById('bbtn-all').addEventListener('click',clearBrands);
 
@@ -2483,7 +2543,7 @@ function startDrive(){
   if(!navigator.geolocation){ setPill('error','Tu dispositivo no permite ubicación'); return; }
   if(typeof evMode!=='undefined'&&evMode) setTab('map');
   closeSheet();
-  driving=true; updateBest(); drvHeading=null; drvAnchor=null; drvLastUpd=0;
+  setBestPoint(null); driving=true; updateBest(); drvHeading=null; drvAnchor=null; drvLastUpd=0;
   document.getElementById('drvbtn').classList.add('on');
   document.getElementById('drvcard').classList.add('on');
   document.getElementById('drvstat').textContent='Buscando GPS…';
@@ -2558,7 +2618,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 
 document.getElementById('locbtn').addEventListener('click',()=>{
   const btn = document.getElementById('locbtn');
-  bestHidden=false;
+  bestHidden=false; setBestPoint(null);
   btn.style.transform = 'scale(0.8)';
   setTimeout(() => btn.style.transform = 'scale(1)', 150);
   
