@@ -647,6 +647,25 @@ const SVG_FALLBACKS = {
 
 function makeSvg(brand, sz) { const s = sz||24; return (SVG_FALLBACKS[brand]||SVG_FALLBACKS.UNKNOWN).replace('viewBox="0 0 100 100"', `viewBox="0 0 100 100" width="${s}" height="${s}"`); }
 function logoHtml(brand, sz) { const s = sz||24; return `<span class="lw" data-b="${brand}" data-s="${s}" style="width:${s}px;height:${s}px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${makeSvg(brand,s)}</span>`; }
+// Nombre visible: la marca si es conocida; si no, el rótulo real de la gasolinera
+const nameCache=new Map();
+function stName(s){
+  if(s.brand&&s.brand!=='UNKNOWN') return BRANDS[s.brand].name;
+  const raw=s.name||''; if(nameCache.has(raw)) return nameCache.get(raw);
+  let n=raw.replace(/\(\s*sin r[oó]tulo\s*\)/i,'').replace(/^\s*(E\.?\s?S\.?|ESTACI[OÓ]N? DE SERVICIO|ESTACI[OÓ] (DE )?SERVEI)\s+/i,'').replace(/[,\s]+S\.?\s?(A|L|L\.?U|C\.?A)\.?\s*$/i,'').replace(/["_]+/g,' ').replace(/\s+/g,' ').trim();
+  if(/^N[º°.]/i.test(n)||!/\p{L}{2}|\p{L}\d|\d\p{L}/u.test(n)) n='Gasolinera';
+  else if(n===n.toUpperCase()) n=n.toLowerCase().replace(/(^|[\s.\-(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  nameCache.set(raw,n); return n;
+}
+// Icono: logotipo si la marca es conocida; si no, sus iniciales con un color propio
+function stLogo(s,sz){
+  const n=s.brand&&s.brand!=='UNKNOWN'?'':stName(s);
+  if(!n||n==='Gasolinera') return logoHtml(s.brand||'UNKNOWN',sz);
+  const w=n.split(/[\s.\-]+/).filter(x=>/^[\p{L}\d]/u.test(x)&&!/^(de|del|la|el|los|las|y)$/i.test(x));
+  const ini=((w.length>1?w[0][0]+w[1][0]:(w[0]||n).slice(0,2))).toUpperCase();
+  let h=0; for(const c of n.split(' ')[0]) h=(h*31+c.charCodeAt(0))%360;
+  return `<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:hsl(${h},50%,36%);color:#fff;font-weight:900;font-size:${Math.round(sz*.42)}px;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(ini)}</span>`;
+}
 function activateLogos(root) {
   root.querySelectorAll('.lw[data-b]').forEach(wrap => {
     const brand = wrap.dataset.b; const sz = parseInt(wrap.dataset.s)||26; const url = LOGO_URLS[brand];
@@ -933,7 +952,7 @@ function updateBest(){
   const s=b.s, km=b.d<1?Math.round(b.d*1000)+' m':b.d.toFixed(1).replace('.',',')+' km';
   const save=Math.round(b.save), sv=save>=1?`ahorras ${save} € en ${Math.round(b.L)} L`:(openInfo(s).txt||'precio y cercanía');
   const key=[s.id,fuel,b.p,km,sv].join('|'); if(key===bestKey) return; bestKey=key;
-  el.innerHTML=`${logoHtml(s.brand,38)}<div class="besti"><div class="bestt">⭐ Mejor opción cerca</div><div class="bestn">${esc(BRANDS[s.brand]&&s.brand!=='UNKNOWN'?BRANDS[s.brand].name:s.name)}</div><div class="bestd">${km} · ${sv}</div></div><div class="bestp">${b.p.toFixed(3).replace('.',',')}</div><div class="bestgo">Ir</div><div class="bestx">✕</div>`;
+  el.innerHTML=`${stLogo(s,38)}<div class="besti"><div class="bestt">⭐ Mejor opción cerca</div><div class="bestn">${esc(stName(s))}</div><div class="bestd">${km} · ${sv}</div></div><div class="bestp">${b.p.toFixed(3).replace('.',',')}</div><div class="bestgo">Ir</div><div class="bestx">✕</div>`;
   activateLogos(el);
   el.onclick=()=>{ map.flyTo([s.lat,s.lon],15,{duration:.5}); setTimeout(()=>openSheet(s),600); };
   el.querySelector('.bestgo').onclick=e=>{ e.stopPropagation(); goNav(s); };
@@ -963,7 +982,7 @@ function checkDrops(){
   const bar=document.getElementById('dropbar'), l=[...drops.values()].sort((a,b)=>b.cts-a.cts);
   bar.classList.toggle('on',l.length>0);
   if(!l.length) return;
-  const d=l[0], nm=d.s.brand!=='UNKNOWN'?BRANDS[d.s.brand].name:d.s.name, c=d.cts.toFixed(1).replace('.',',').replace(',0','');
+  const d=l[0], nm=stName(d.s), c=d.cts.toFixed(1).replace('.',',').replace(',0','');
   bar.innerHTML=`<span>❤️ ${esc(nm)} ha bajado ${c} cts: ${d.p.toFixed(3).replace('.',',')} €${l.length>1?` · y ${l.length-1} más`:''}</span><b>✕</b>`;
   bar.onclick=e=>{
     const one=l.length===1?d.s:null, close=e.target.tagName==='B';
@@ -998,7 +1017,7 @@ function fillBox(s){
       const L=parseFloat(el.querySelector('input').value);
       if(!(L>0&&L<=200)){ setPill('error','Indica los litros (1 a 200)'); return; }
       const save=(areaAvg(s,f)-p)*L;
-      fills.unshift({ts:Date.now(),n:s.brand!=='UNKNOWN'?BRANDS[s.brand].name:s.name,m:s.municipality,f,p,L,save});
+      fills.unshift({ts:Date.now(),n:stName(s),m:s.municipality,f,p,L,save});
       if(!saveFills()){ fills.shift(); return; }
       syncSaveChip(); closeSheet(); openSaves();
     };
@@ -1154,7 +1173,7 @@ function renderAll(){ renderMarkers(); renderList(); if(typeof driving!=='undefi
 function renderMarkers(){
   updateBest(); syncFilterBtn();
   if(evMode)return; // En modo EV no pintar gasolineras
-  if(routeActive)return; // En modo ruta se pintan solo las del camino
+  if(routeActive){ drawRoutePins(); return; } // En modo ruta se pintan solo las del camino
   if(!allStations.length||!map)return;
   const zoom=map.getZoom();
   const pad=zoom>=14?0.5:zoom>=12?1:2;
@@ -1197,7 +1216,7 @@ function renderMarkers(){
     const txt=p?p.toFixed(3).replace('.',','):'—';
     const isSel=selId===s.id;
     const el=document.createElement('div');el.className='pw'+(closed&&!isSel?' closed':'');
-    el.innerHTML=`<div class="pb${isSel?' sel':''}" style="--pc:${col}"><div class="plogo">${logoHtml(s.brand,26)}</div><span class="pp" style="color:${p?col:'#ccc'};text-shadow:0 1px 3px rgba(0,0,0,0.6)">${txt}</span></div><div class="pt"></div>`;
+    el.innerHTML=`<div class="pb${isSel?' sel':''}" style="--pc:${col}"><div class="plogo">${stLogo(s,26)}</div><span class="pp" style="color:${p?col:'#ccc'};text-shadow:0 1px 3px rgba(0,0,0,0.6)">${txt}</span></div><div class="pt"></div>`;
     const mk=L.marker([s.lat,s.lon],{icon:L.divIcon({html:el,className:'',iconAnchor:[40,42]}),zIndexOffset:isSel?1000:0});
     el.addEventListener('click',e=>{e.stopPropagation();openSheet(s);});
     mk.addTo(map);mapMarkers.push(mk);
@@ -1226,8 +1245,8 @@ function updateFavBtn() {
 
 function openSheet(s){
   selId=s.id;
-  document.getElementById('shlog').innerHTML=logoHtml(s.brand,48);
-  document.getElementById('shbr').textContent=BRANDS[s.brand]?.name||s.name;
+  document.getElementById('shlog').innerHTML=stLogo(s,48);
+  document.getElementById('shbr').textContent=stName(s);
   document.getElementById('shnm').textContent=s.name;
   document.getElementById('shad').textContent=[s.address,s.municipality,s.province].filter(Boolean).join(', ')||'Sin dirección';
   const oi=openInfo(s); document.getElementById('ssched').innerHTML=(oi.txt?`<span class="${oi.open?'stopen':'stclosed'}">${oi.txt}</span> · `:'')+esc(s.schedule||'Consultar horario');
@@ -1360,9 +1379,9 @@ function renderList(){
     const isFav = myFavs.has(s.id) ? '<span style="font-size:12px;margin-left:4px">❤️</span>' : '';
     return`<div class="li" data-id="${s.id}">
       <div class="lrnk ${rc}">${i+1}</div>
-      <div class="lilog">${logoHtml(s.brand,40)}</div>
+      <div class="lilog">${stLogo(s,40)}</div>
       <div class="liinf">
-        <div class="libr">${BRANDS[s.brand]?.name||s.name}${isFav}</div>
+        <div class="libr">${esc(stName(s))}${isFav}</div>
         <div class="liad">${s.address||s.municipality||s.name}</div>
         <div class="lihr">${openHtml(s)}</div>
         ${dt?`<div class="lidt">📍 ${dt}</div>`:''}
@@ -2264,7 +2283,7 @@ function rtNav(c){
 }
 function rtRow(c,badge){
   const s=c.s;
-  return `<div class="rtr" data-id="${s.id}"><div class="rtl">${logoHtml(s.brand,30)}</div><div class="rti"><div class="rtn">${badge?`<span class="rtb">${badge}</span>`:''}${BRANDS[s.brand]?.name||s.name}</div><div class="rtd">km ${Math.round(c.routeKm)} · ${s.municipality||s.address||''} · desvío ${c.detour<0.1?'0':rtFmtKm(c.detour)}</div>${c.reach?`<div class="rtd">≈ ${rtFmtEur(c.total)} por ${Math.round(routeData.fill)} L</div>`:`<div class="rtd" style="color:#ffb74d">Fuera de tu autonomía</div>`}${c.shut?'<div class="rtd" style="color:#ffb74d">🔴 Cerrada a la hora de pasar</div>':''}</div><div class="rtp">${c.price.toFixed(3).replace('.',',')}</div><div class="rtgo2" data-go="${s.id}">Ir</div></div>`;
+  return `<div class="rtr" data-id="${s.id}"><div class="rtl">${stLogo(s,30)}</div><div class="rti"><div class="rtn">${badge?`<span class="rtb">${badge}</span>`:''}${esc(stName(s))}</div><div class="rtd">km ${Math.round(c.routeKm)} · ${s.municipality||s.address||''} · desvío ${c.detour<0.1?'0':rtFmtKm(c.detour)}</div>${c.reach?`<div class="rtd">≈ ${rtFmtEur(c.total)} por ${Math.round(routeData.fill)} L</div>`:`<div class="rtd" style="color:#ffb74d">Fuera de tu autonomía</div>`}${c.shut?'<div class="rtd" style="color:#ffb74d">🔴 Cerrada a la hora de pasar</div>':''}</div><div class="rtp">${c.price.toFixed(3).replace('.',',')}</div><div class="rtgo2" data-go="${s.id}">Ir</div></div>`;
 }
 function routeRender(){
   const R=routeData, el=document.getElementById('rtres');
@@ -2299,6 +2318,28 @@ function routeRender(){
   document.getElementById('rtend').addEventListener('click',closeRoute);
   routeDraw();
 }
+let routePins=null;
+// Se recalcula al mover o acercar el mapa: precio donde cabe, punto de color donde no
+function drawRoutePins(){
+  const R=routeData; if(!R?.cands||!routePins||!map) return;
+  routePins.clearLayers();
+  const reach=R.cands.filter(c=>c.reach), far=R.cands.filter(c=>!c.reach).sort((a,b)=>a.routeKm-b.routeKm).slice(0,40);
+  const prices=reach.map(c=>c.price), top=new Set(R.opts.map(o=>o.c));
+  const prio=c=>c.s.id===selId?0:top.has(c)?1:c.reach&&!c.shut?2:c.reach?3:4;
+  const placed=[];
+  [...reach,...far].sort((a,b)=>prio(a)-prio(b)||a.price-b.price).forEach(c=>{
+    const s=c.s, col=c.reach?pColor(c.price,prices):'#888', dim=!c.reach||c.shut, q=map.latLngToContainerPoint([s.lat,s.lon]);
+    const pill=!placed.some(z=>Math.abs(z.x-q.x)<112&&Math.abs(z.y-q.y)<58);
+    const el=document.createElement('div'); el.className=(pill?'pw':'pdot')+(dim?' closed':'');
+    if(pill){
+      placed.push(q);
+      el.innerHTML=`<div class="pb" style="--pc:${col}"><div class="plogo">${stLogo(s,26)}</div><span class="pp" style="color:${col};text-shadow:0 1px 3px rgba(0,0,0,0.6)">${c.price.toFixed(3).replace('.',',')}</span></div><div class="pt"></div>`;
+      activateLogos(el);
+    }else el.innerHTML=`<i style="--pc:${col}"></i>`;
+    el.addEventListener('click',e=>{ e.stopPropagation(); openSheet(s); });
+    L.marker([s.lat,s.lon],{icon:L.divIcon(pill?{html:el,className:'',iconAnchor:[40,42]}:{html:el,className:'',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:pill?0:-2000}).addTo(routePins);
+  });
+}
 function routeDraw(){
   const R=routeData; if(!R||!map) return;
   if(routeLayer) map.removeLayer(routeLayer);
@@ -2312,17 +2353,8 @@ function routeDraw(){
     let lp=R.S[R.S.length-1]; for(const p of R.S){ if(p.km>=R.reachKm){ lp=p; break; } }
     L.marker([lp.lat,lp.lon],{icon:L.divIcon({html:'<div class="rtlim">🚩 Límite autonomía</div>',className:'',iconSize:[130,26],iconAnchor:[65,13]}),zIndexOffset:900}).addTo(routeLayer);
   }
-  // gasolineras
-  const reach=R.cands.filter(c=>c.reach), far=R.cands.filter(c=>!c.reach).sort((a,b)=>a.routeKm-b.routeKm).slice(0,40);
-  const prices=reach.map(c=>c.price);
-  [...far,...reach].forEach(c=>{
-    const s=c.s, col=c.reach?pColor(c.price,prices):'#888';
-    const el=document.createElement('div'); el.className='pw'; if(!c.reach) el.style.opacity='.55';
-    el.innerHTML=`<div class="pb" style="--pc:${col}"><div class="plogo">${logoHtml(s.brand,26)}</div><span class="pp" style="color:${col};text-shadow:0 1px 3px rgba(0,0,0,0.6)">${c.price.toFixed(3).replace('.',',')}</span></div><div class="pt"></div>`;
-    el.addEventListener('click',e=>{ e.stopPropagation(); openSheet(s); });
-    L.marker([s.lat,s.lon],{icon:L.divIcon({html:el,className:'',iconAnchor:[40,42]})}).addTo(routeLayer);
-    activateLogos(el);
-  });
+  routePins=L.layerGroup().addTo(routeLayer);
+  drawRoutePins();
   map.fitBounds(L.latLngBounds(line).pad(0.12),{paddingBottomRight:[0,Math.round(innerHeight*0.55)],paddingTopLeft:[0,150]});
 }
 
@@ -2496,16 +2528,19 @@ function updateDrive(force){
   let c=allStations.filter(s=>s.prices[fuel]>0 && (brands.size===0||brands.has(s.brand)) && openInfo(s).open!==false)
     .map(s=>({s,d:hav(userPos.lat,userPos.lon,s.lat,s.lon)}))
     .filter(x=>x.d<=DRV_RADIUS);
+  const avg=c.reduce((t,x)=>t+x.s.prices[fuel],0)/(c.length||1), car=rtCar(), L=car.cap>0?car.cap:50, cons=car.cons>0?car.cons:6.5;
   if(drvHeading!=null){
     c=c.filter(x=>x.d<0.3 || angDiff(bearingTo(userPos.lat,userPos.lon,x.s.lat,x.s.lon),drvHeading)<=100);
     st.textContent=`${FUELS[fuel]?.label||fuel} · ${DRV_RADIUS} km`;
   } else {
     st.textContent=`${FUELS[fuel]?.label||fuel} · rumbo: calculando…`;
   }
-  c.sort((a,b)=>a.s.prices[fuel]-b.s.prices[fuel] || a.d-b.d);
+  // Ahorro real: precio del depósito + combustible de ir y volver (igual que «Mejor opción cerca»)
+  c.forEach(x=>{ const p=x.s.prices[fuel], trip=2*1.3*x.d*cons/100*p; x.cost=L*p+trip; x.save=(avg-p)*L-trip; });
+  c.sort((a,b)=>a.cost-b.cost || a.d-b.d);
   c=c.slice(0,3);
   if(!c.length){ box.innerHTML=`<div class="drvempty">Sin gasolineras por delante en ${DRV_RADIUS} km</div>`; return; }
-  box.innerHTML=c.map((x,i)=>`<div class="drvr" data-i="${i}"><div class="drvl">${logoHtml(x.s.brand,30)}</div><div class="drvi"><div class="drvn">${BRANDS[x.s.brand]?.name||x.s.name}</div><div class="drvd">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1).replace('.',',')+' km'} · ${x.s.municipality||x.s.address||''}</div></div><div class="drvp">${x.s.prices[fuel].toFixed(3).replace('.',',')}</div><div class="drvgo" data-go="${i}">Ir</div></div>`).join('');
+  box.innerHTML=c.map((x,i)=>`<div class="drvr" data-i="${i}"><div class="drvl">${stLogo(x.s,30)}</div><div class="drvi"><div class="drvn">${esc(stName(x.s))}</div><div class="drvd">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1).replace('.',',')+' km'} · ${x.save>=1?`ahorras ${Math.round(x.save)} €`:esc(x.s.municipality||x.s.address||'')}</div></div><div class="drvp">${x.s.prices[fuel].toFixed(3).replace('.',',')}</div><div class="drvgo" data-go="${i}">Ir</div></div>`).join('');
   activateLogos(box);
   box.querySelectorAll('.drvr').forEach(row=>{
     const x=c[+row.dataset.i];
